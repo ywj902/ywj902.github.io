@@ -1,0 +1,20 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { articles } from '../../articles';
+import { name } from '../../site';
+
+export function getStaticPaths() {
+  return articles.map(({ slug }) => ({ params: { slug } }));
+}
+
+const post = articles.find(item => item.slug === Astro.params.slug)!;
+const { Content, category, title, date } = post;
+---
+
+<BaseLayout title={title + ' — ' + name} current={category.slug}>
+  <article>
+    <h1>{title}</h1>
+    <time datetime={date}>{date}</time>
+    <Content />
+  </article>
+</BaseLayout>

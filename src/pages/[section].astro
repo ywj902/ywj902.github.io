@@ -1,0 +1,20 @@
+---
+import ArticleList from '../components/ArticleList.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { name, sections, type Section } from '../site';
+
+export function getStaticPaths() {
+  return sections.map(section => ({
+    params: { section: section.slug },
+    props: { section },
+  }));
+}
+
+interface Props { section: Section }
+const { section } = Astro.props;
+---
+
+<BaseLayout title={section.label + ' — ' + name} current={section.slug}>
+  <h1>{section.label}</h1>
+  <ArticleList section={section} />
+</BaseLayout>

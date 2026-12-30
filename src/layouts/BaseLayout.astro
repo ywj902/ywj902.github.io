@@ -1,0 +1,30 @@
+---
+import type { ComponentProps } from 'astro/types';
+import Background from '../components/Background.astro';
+import Navigation from '../components/Navigation.astro';
+import PageHead from '../components/PageHead.astro';
+import { name } from '../site';
+import '../styles/global.css';
+
+type Props = ComponentProps<typeof PageHead> & {
+  lang?: string;
+  current?: string;
+};
+
+const { lang = 'zh-CN', current, ...metadata } = Astro.props;
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <PageHead {...metadata} />
+  </head>
+  <body>
+    <Background />
+    <Navigation current={current} />
+    <main>
+      <slot />
+    </main>
+    <footer>© {new Date().getFullYear()} {name}</footer>
+  </body>
+</html>

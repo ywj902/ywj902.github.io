@@ -1,0 +1,85 @@
+---
+import { readdirSync } from 'node:fs';
+import { sitePath } from '../site';
+
+const images = readdirSync('public/backgrounds', { withFileTypes: true })
+  .filter(file => file.isFile() && !file.name.startsWith('.') && /\.(avif|webp|png|jpe?g)$/i.test(file.name))
+  .map(file => sitePath('backgrounds/' + encodeURIComponent(file.name)));
+---
+
+{images.length > 0 && (
+  <div id="background" aria-hidden="true" data-images={JSON.stringify(images)}></div>
+)}
+{images.length > 1 && (
+  <button id="pause" type="button" hidden>暂停背景切换</button>
+)}
+
+<script>
+  const layer = document.querySelector<HTMLElement>('#background');
+  const control = document.querySelector<HTMLButtonElement>('#pause');
+
+  if (layer) {
+    const images: string[] = JSON.parse(layer.dataset.images!);
+    let current = '';
+    let timer: number | undefined;
+    let paused = false;
+
+    function schedule() {
+      clearTimeout(timer);
+      if (!paused && images.length > 1) timer = window.setTimeout(() => show(), 30_000);
+    }
+
+    function show(preferred?: string) {
+      const choices = images.filter(src => src !== current);
+      if (!choices.length) return;
+      const next = preferred && choices.includes(preferred)
+        ? preferred
+        : choices[Math.floor(Math.random() * choices.length)];
+
+      const photo = new Image();
+      photo.alt = '';
+      photo.onload = () => {
+        layer!.replaceChildren(photo);
+        current = next;
+        if (control) control.hidden = images.length < 2;
+        schedule();
+      };
+      photo.onerror = () => {
+        images.splice(images.indexOf(next), 1);
+        if (control) control.hidden = images.length < 2;
+        show();
+      };
+      photo.src = next;
+    }
+
+    // Keep the current photo across internal links, but pick anew on reload.
+    const key = 'background:' + location.origin + import.meta.env.BASE_URL;
+    let previous: string | undefined;
+    try {
+      const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming;
+      if (navigation?.type !== 'reload' && document.referrer.startsWith(location.origin + '/')) {
+        previous = sessionStorage.getItem(key) ?? undefined;
+      }
+      paused = sessionStorage.getItem(key + ':paused') === 'true';
+    } catch { /* Storage may be disabled. */ }
+
+    window.addEventListener('pagehide', () => {
+      try {
+        sessionStorage.setItem(key, current);
+        sessionStorage.setItem(key + ':paused', String(paused));
+      } catch { /* Rotation also works without storage. */ }
+    });
+    if (control) {
+      const update = () => {
+        control.textContent = paused ? '继续背景切换' : '暂停背景切换';
+      };
+      control.addEventListener('click', () => {
+        paused = !paused;
+        update();
+        schedule();
+      });
+      update();
+    }
+    show(previous);
+  }
+</script>

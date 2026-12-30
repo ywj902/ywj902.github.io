@@ -1,0 +1,22 @@
+---
+import { sections, sitePath } from '../site';
+
+interface Props {
+  current?: string;
+}
+
+const { current } = Astro.props;
+---
+
+<header>
+  <nav aria-label="主导航">
+    <a class="home" href={sitePath()} aria-current={current === 'home' ? 'page' : undefined}>首页</a>
+    <div class="sections">
+      {sections.map(({ slug, label }) => (
+        <a href={sitePath(slug + '/')} aria-current={current === slug ? 'page' : undefined}>
+          {label}
+        </a>
+      ))}
+    </div>
+  </nav>
+</header>

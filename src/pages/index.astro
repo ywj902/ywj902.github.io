@@ -1,0 +1,10 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ArticleList from '../components/ArticleList.astro';
+import { name } from '../site';
+---
+
+<BaseLayout title={name + ' — Personal Website'} current="home">
+  <h1>{name}</h1>
+  <ArticleList />
+</BaseLayout>

@@ -1,0 +1,25 @@
+---
+import { articles } from '../articles';
+import type { Section } from '../site';
+
+interface Props {
+  section?: Section;
+}
+
+const { section } = Astro.props;
+const matches = section ? articles.filter(post => post.category.slug === section.slug) : articles;
+const visible = section ? matches : matches.slice(0, 5);
+---
+
+<section class="updates">
+  <div class="summary">
+    <h2>最近更新</h2>
+    <span>共 {matches.length} 篇文章</span>
+  </div>
+  {visible.map(post => (
+    <a class="entry" href={post.href}>
+      <span>{post.title}</span>
+      <time datetime={post.date}>{post.date}</time>
+    </a>
+  ))}
+</section>
